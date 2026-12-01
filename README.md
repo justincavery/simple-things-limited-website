@@ -46,6 +46,22 @@ EmDash 1.x writes `.emdash/migrations.json` during the build. Review the
 migration status before applying it, run the migrations against the intended
 D1 database, then verify that no migrations remain after deployment.
 
+The `emdash migrate` CLI calls the Cloudflare API directly, so it needs
+`CLOUDFLARE_API_TOKEN` (with D1 edit access) and `CLOUDFLARE_ACCOUNT_ID` in the
+environment; Wrangler's own login is not enough. Without them, the deployed
+Worker applies pending migrations itself on its first request (EmDash's default
+`runtime: "auto"` mode), which is how the 1.6 upgrade was applied.
+
+Before an upgrade, record a D1 Time Travel bookmark as the rollback point
+(`npx wrangler d1 time-travel info simplethings-cms-prod`). `wrangler d1 export`
+cannot export the full database because of the search (FTS5) tables, so export
+the regular tables with repeated `--table <name>` flags if you want a local
+copy.
+
+npm 11 only runs dependency install scripts listed under `allowScripts` in
+`package.json`; `esbuild` and `workerd` are approved there, matching the pnpm
+`allowBuilds` list.
+
 Production also uses a one-minute Worker schedule for publishing, AI Search
 reindexing, cleanup, and daily backups. Backups are retained in R2 for 30 days;
 AI Search indexes the `posts` and `projects` collections. Keep the `CACHE`,
