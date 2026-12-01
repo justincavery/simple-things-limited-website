@@ -2,6 +2,7 @@
 import { getEmDashCollection, getEmDashEntry, getSiteSettings } from "emdash";
 import HomeSections from "../components/HomeSections.astro";
 import Base from "../layouts/Base.astro";
+import { newestPostFirst } from "../lib/dates";
 
 const [settings, homeResult, projectsResult, postsResult] = await Promise.all([
 	getSiteSettings(),
@@ -13,9 +14,7 @@ const [settings, homeResult, projectsResult, postsResult] = await Promise.all([
 const home = homeResult.entry;
 const homeData = home?.data as Record<string, any> | undefined;
 const projects = projectsResult.entries;
-const posts = postsResult.entries.sort((a, b) =>
-	String(b.data.date || "").localeCompare(String(a.data.date || "")),
-);
+const posts = postsResult.entries.sort(newestPostFirst);
 
 if (Astro.cache?.enabled) Astro.cache.set(projectsResult.cacheHint);
 ---
