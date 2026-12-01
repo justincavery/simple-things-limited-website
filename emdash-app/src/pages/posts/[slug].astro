@@ -9,7 +9,7 @@ import {
 	entrySeoTitle,
 	ogImageFor,
 } from "../../lib/seo";
-import { dateTimeAttribute, formatDisplayDate } from "../../lib/dates";
+import { dateTimeAttribute, formatDisplayDate, postDate } from "../../lib/dates";
 import ContentRenderer from "../../components/ContentRenderer.astro";
 import Base from "../../layouts/Base.astro";
 
@@ -45,7 +45,7 @@ const relatedProjects = post.references?.related_projects?.entries ?? [];
 		<header>
 			<a href="/blog" class="back">Blog</a>
 			<p class="post-meta">
-				<time datetime={dateTimeAttribute(data.date)}>{formatDisplayDate(data.date)}</time>
+				<time datetime={dateTimeAttribute(postDate(data))}>{formatDisplayDate(postDate(data))}</time>
 				{bylines.length > 0 && (
 					<span> by {bylines.map((credit: any) => credit.byline?.displayName).filter(Boolean).join(", ")}</span>
 				)}

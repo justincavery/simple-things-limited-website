@@ -1,10 +1,10 @@
 ---
 import { getEmDashCollection } from "emdash";
-import { dateTimeAttribute, formatDisplayDate } from "../../lib/dates";
+import { dateTimeAttribute, formatDisplayDate, newestPostFirst, postDate } from "../../lib/dates";
 import Base from "../../layouts/Base.astro";
 
 const { entries, cacheHint } = await getEmDashCollection("posts");
-const posts = entries.sort((a, b) => String(b.data.date || "").localeCompare(String(a.data.date || "")));
+const posts = entries.sort(newestPostFirst);
 
 if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 ---
@@ -22,8 +22,8 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 		<div class="posts">
 			{posts.map((post) => (
 				<a href={`/posts/${post.id}`} class="post">
-					<time datetime={dateTimeAttribute(post.data.date)}>
-						{formatDisplayDate(post.data.date)}
+					<time datetime={dateTimeAttribute(postDate(post.data))}>
+						{formatDisplayDate(postDate(post.data))}
 					</time>
 					<h2>{post.data.title}</h2>
 					<p>{post.data.excerpt}</p>

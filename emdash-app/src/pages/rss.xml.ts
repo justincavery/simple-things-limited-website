@@ -1,17 +1,19 @@
 import type { APIRoute } from "astro";
 import { getEmDashCollection, getSiteSettings } from "emdash";
+import { dateTimeAttribute, newestPostFirst, postDate } from "../lib/dates";
 
 export const GET: APIRoute = async ({ site, url }) => {
 	const siteUrl = site?.toString() || url.origin;
 	const settings = await getSiteSettings();
 	const { entries } = await getEmDashCollection("posts", { limit: 20 });
-	const posts = entries.sort((a, b) => String(b.data.date || "").localeCompare(String(a.data.date || "")));
+	const posts = entries.sort(newestPostFirst);
 
 	const items = posts
 		.map((post) => {
 			const data = post.data as Record<string, any>;
 			const postUrl = `${siteUrl.replace(/\/$/, "")}/posts/${post.id}`;
-			const date = data.date ? new Date(data.date).toUTCString() : new Date().toUTCString();
+			const published = dateTimeAttribute(postDate(data));
+			const date = published ? new Date(published).toUTCString() : new Date().toUTCString();
 			return `<item><title>${escapeXml(String(data.title || "Untitled"))}</title><link>${postUrl}</link><guid>${postUrl}</guid><pubDate>${date}</pubDate><description>${escapeXml(String(data.excerpt || ""))}</description></item>`;
 		})
 		.join("");

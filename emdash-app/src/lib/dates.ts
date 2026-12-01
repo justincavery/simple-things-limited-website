@@ -40,6 +40,22 @@ export function dateTimeAttribute(value: unknown) {
 	return date ? date.toISOString() : undefined;
 }
 
+type PostDates = { date?: unknown; publishedAt?: unknown };
+
+/** A post's date: its Date field, or the time it was published when Date is empty. */
+export function postDate(data: PostDates | undefined): unknown {
+	return parseDate(data?.date) ? data?.date : (data?.publishedAt ?? undefined);
+}
+
+/** Sort comparator that puts the newest post first, using postDate. */
+export function newestPostFirst(a: { data: PostDates }, b: { data: PostDates }) {
+	return postTime(b.data) - postTime(a.data);
+}
+
+function postTime(data: PostDates) {
+	return parseDate(postDate(data))?.getTime() ?? 0;
+}
+
 function parseDate(value: unknown) {
 	if (value instanceof Date) return Number.isNaN(value.getTime()) ? null : value;
 	if (typeof value !== "string" && typeof value !== "number") return null;

@@ -8,7 +8,7 @@ import {
 	parseSectionItems,
 	type HomeSection,
 } from "../lib/home-sections";
-import { dateTimeAttribute, formatDisplayDate } from "../lib/dates";
+import { dateTimeAttribute, formatDisplayDate, postDate } from "../lib/dates";
 
 type EntryLike = {
 	id: string;
@@ -187,8 +187,8 @@ function serviceItemUrl(item: { title: string; url?: string }) {
 					<div class="post-list">
 						{limited(posts, section).map((post) => (
 							<a href={`/posts/${post.id}`} class="post-row">
-								<time datetime={dateTimeAttribute(post.data.date)}>
-									{formatDisplayDate(post.data.date)}
+								<time datetime={dateTimeAttribute(postDate(post.data))}>
+									{formatDisplayDate(postDate(post.data))}
 								</time>
 								<strong>{post.data.title}</strong>
 								<p>{post.data.excerpt}</p>
