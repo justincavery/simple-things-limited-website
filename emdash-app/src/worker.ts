@@ -1,5 +1,4 @@
-import handler from "@astrojs/cloudflare/entrypoints/server";
-import { createScheduledHandler } from "@emdash-cms/cloudflare/worker";
+import { EmDashWorker } from "@emdash-cms/cloudflare/worker";
 import { handleContactPost } from "./contact-handler";
 import { handleSitemapGet, isSitemapPath } from "./sitemap-handler";
 
@@ -12,8 +11,12 @@ const permanentRedirects = new Map([
 	["/work/", "/projects"],
 ]);
 
-export default {
-	async fetch(request: Request, env: Env, ctx: ExecutionContext) {
+// EmDashWorker is the default entrypoint so scheduled jobs (publishing,
+// cleanup, backups) can purge the Workers Cache. Its own scheduled handler
+// runs on the every-minute Cron Trigger in wrangler.jsonc.
+export default class extends EmDashWorker {
+	override async fetch(request: Request) {
+		const env = this.env as Env;
 		const url = new URL(request.url);
 
 		if (url.pathname === "/api/contact") {
@@ -37,7 +40,6 @@ export default {
 			return Response.redirect(redirectUrl.toString(), 301);
 		}
 
-		return handler.fetch(request, env, ctx);
-	},
-	scheduled: createScheduledHandler(),
-};
+		return super.fetch(request);
+	}
+}
