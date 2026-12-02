@@ -59,8 +59,12 @@ the regular tables with repeated `--table <name>` flags if you want a local
 copy.
 
 npm 11 only runs dependency install scripts listed under `allowScripts` in
-`package.json`; `esbuild` and `workerd` are approved there, matching the pnpm
-`allowBuilds` list.
+`package.json`; `esbuild` and `workerd` are approved there and `fsevents` is
+denied, matching the pnpm `allowBuilds` list.
+
+`src/worker.ts` extends EmDash's `EmDashWorker` (EmDash 1.7+) so scheduled
+publishing can purge the Workers Cache. Add custom routes inside its `fetch`
+before `super.fetch(request)`.
 
 Production also uses a one-minute Worker schedule for publishing, AI Search
 reindexing, cleanup, and daily backups. Backups are retained in R2 for 30 days;
