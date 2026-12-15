@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When should an AI assistant answer?</title>
+<style>
+* { margin:0; box-sizing:border-box }
+body { font:20px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif; color:#191614; background:white }
+main { max-width:680px; background:#f7f5f1; padding:32px 34px; border:1px solid #d5d1cc }
+header { display:flex; align-items:center; gap:12px; margin-bottom:26px; font:700 16px/1.3 Menlo,monospace; text-transform:uppercase; letter-spacing:1.5px }
+header::before { content:""; width:14px; height:14px; background:#e6332a }
+header span { margin-left:auto; color:#605c58; font-weight:400 }
+article { background:white; border-radius:13px; padding:24px 28px; border:1px solid #ccc7c1 }
+article + article { margin-top:16px }
+h1 { font-size:28px; line-height:1.17; letter-spacing:-.8px; margin-bottom:14px }
+h2 { font-size:22px; letter-spacing:-.5px; line-height:1.2 }
+p { margin-top:6px; color:#524d49 }
+.callout { border-left:4px solid #e6332a; background:#fcf0ec; padding:14px 16px; margin-top:18px; color:#191614; font-weight:550 }
+.small { font-size:17px; margin-top:14px }
+.option { border:1.5px solid #443f3a; border-radius:7px; padding:14px 18px; margin-top:14px; font-weight:600; display:flex; justify-content:space-between; align-items:center; gap:14px }
+.option::after { content:"→"; font-size:23px }
+</style>
+</head>
+<body>
+<!-- Capture main at 680 CSS pixels wide and 2x resolution for the article. -->
+<main aria-label="Example careers assistant. A candidate asks about working four days. The assistant offers two choices, 37.5 hours over four days or 30 hours a week, before it looks up the answer.">
+<header>Careers assistant<span>Example</span></header>
+<article><h2>Bristol · Staff nurse</h2><p>Full-time, 37.5 hours a week</p>
+<p class="callout">Can I do this job in four days?</p></article>
+<article><h1>Would you like to work the same hours or fewer?</h1><div class="option">37.5 hours over four days</div><div class="option">30 hours over four days</div><p class="small">Or tell me what would work for you.</p></article>
+</main>
+</body>
+</html>

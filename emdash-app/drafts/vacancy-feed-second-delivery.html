@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>What does your website cost when nobody visits?</title>
+<style>
+* { margin:0; box-sizing:border-box }
+body { font:20px/1.35 -apple-system,BlinkMacSystemFont,Arial,sans-serif; color:#191614; background:white }
+main { max-width:680px; background:#f7f5f1; padding:32px 34px; border:1px solid #d5d1cc }
+header { display:flex; align-items:center; gap:12px; margin-bottom:26px; font:700 16px/1.3 Menlo,monospace; text-transform:uppercase; letter-spacing:1.5px }
+header::before { content:""; width:14px; height:14px; background:#e6332a }
+header span { margin-left:auto; color:#605c58; font-weight:400 }
+article { background:white; border-radius:13px; padding:24px 28px; border:1px solid #ccc7c1 }
+article + article { margin-top:16px }
+h2 { font-size:22px; letter-spacing:-.5px; line-height:1.2 }
+p { margin-top:6px; color:#524d49 }
+.callout { border-left:4px solid #e6332a; background:#fcf0ec; padding:14px 16px; margin-top:18px; color:#191614; font-weight:550 }
+time { color:#9f2119; font:600 17px Menlo,monospace }
+.event { display:grid; grid-template-columns:86px auto; align-items:baseline }
+</style>
+</head>
+<body>
+<!-- Capture main at 680 CSS pixels wide and 2x resolution for the article. -->
+<main aria-label="A test vacancy feed. At 9 am, 5,000 jobs arrive. At 9.15 the same 5,000 arrive and none has changed. At 9.30 one job closes and 4,999 stay open.">
+<header>Vacancy feed<span>Example</span></header>
+<article class="event"><time datetime="09:00">09.00</time><section><h2>5,000 vacancies arrive</h2><p>It’s our first file. We add all 5,000.</p></section></article>
+<article class="event"><time datetime="09:15">09.15</time><section><h2>The same 5,000 arrive again</h2><p>All the details match the first file.</p><p class="callout">0 vacancies to update</p></section></article>
+<article class="event"><time datetime="09:30">09.30</time><section><h2>One job has closed</h2><p>The feed marks it as closed. The other 4,999 jobs are still open.</p><p class="callout">1 vacancy to update</p></section></article>
+</main>
+</body>
+</html>
