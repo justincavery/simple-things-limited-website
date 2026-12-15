@@ -39,7 +39,9 @@ I’d allowed for getting the pictures onto the website and storing them. I’d 
 
 In a local test of the version people could download, checking the same 100 listings a second time took 610 database writes. After I changed the way I kept track of them it took five. When I replaced all 100 it took 605.
 
-I’ve written up [the Pando test and the change to the database on Surf the Dream](https://surfthedream.com.au/pando-checking-the-same-100-listings-twice/). The interesting bit for anyone commissioning a site is the difference between those last two figures. I could put either of them in an estimate and show you a perfectly good test to back it up.
+On Surf the Dream I’ve written about [where the money went and how to set a spending limit in Cloudflare](https://surfthedream.com.au/what-an-idle-nft-marketplace-cost/). In the follow-up I show [how I cut the database reads and writes](https://surfthedream.com.au/one-listing-query-for-1000-visitors/).
+
+If you’re commissioning a site, I’d pay particular attention to the difference between five writes and 605. I could put either figure in an estimate and show you a perfectly good test to back it up.
 
 How often do all 5,000 of your jobs change at once?
 
