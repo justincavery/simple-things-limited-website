@@ -30,6 +30,33 @@ npm run cms:configure-emdash-1
 This creates the homepage block types, post/project relations, collection
 editor settings, and legacy redirects used by the production site.
 
+## Dependency checks
+
+This change was tested with Node 26 and npm 11. From `emdash-app`, run
+`npm ci --strict-peer-deps`, `npm run typecheck`, `npm run build` and
+`npm run test:worker`. The last command loads the built Worker in temporary
+local storage. It checks all three social card routes, the footer position,
+missing content and drafts. No production bindings or account are required.
+
+The social image renderer now uses Satori and Resvg directly. The old
+wrapper built its own renderer into its JavaScript. Overriding its declared
+dependency would leave that copy in use. The two Inter weights come from
+Fontsource under the SIL Open Font License in `@fontsource/inter/LICENSE`.
+Only the server-side cards use these copies. The site's text fonts are unchanged.
+
+Review the npm overrides as the parent packages change. Keep the SVG selector
+libraries together and test EmDash HTML imports and media references. Remove
+an override when the upstream requirements permit a supported version, then
+recheck the lock, type checks, build and Worker tests. Check the Cloudflare
+adapter and Miniflare together when updating the WebSocket dependency.
+
+**Running cost.** A card request uses the existing Worker with no new schedule,
+storage binding or remote font fetch. A local replay of 22 renders made zero
+external requests. The previous renderer attempted 46 with the same fixtures.
+Cloudflare does not charge a separate Workers request for these subrequests.
+The bundle is larger. Check [Worker limits](https://developers.cloudflare.com/workers/platform/limits/)
+and compare billed CPU and card traffic against the existing plan before rollout.
+
 ## Build And Deploy
 
 ```bash

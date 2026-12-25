@@ -1,4 +1,10 @@
-import { ImageResponse, loadGoogleFont } from "workers-og";
+import { Buffer } from "node:buffer";
+import interRegular from "@fontsource/inter/files/inter-latin-400-normal.woff?inline";
+import interSemibold from "@fontsource/inter/files/inter-latin-600-normal.woff?inline";
+import { initWasm, Resvg } from "@resvg/resvg-wasm";
+import resvgWasm from "@resvg/resvg-wasm/index_bg.wasm";
+import satori, { init as initSatori, type Font } from "satori/standalone";
+import layoutWasm from "satori/layout.wasm";
 
 import brandMarkSvg from "../../public/images/brand/simple-things/logo/logo-light.svg?raw";
 
@@ -15,6 +21,7 @@ type OgImageInput = {
 
 type OgStyle = Record<string, string | number>;
 type OgElement = {
+	key: null;
 	type: "div" | "img";
 	props: {
 		style?: OgStyle;
@@ -26,6 +33,40 @@ type OgElement = {
 };
 
 const BRAND_MARK_DATA_URI = `data:image/svg+xml,${encodeURIComponent(brandMarkSvg)}`;
+
+// Bundle both Inter weights with the Worker so card renders need no external requests.
+function interFont(source: string, weight: 400 | 600): Font {
+	const data = Buffer.from(source.slice(source.indexOf(",") + 1), "base64");
+	return { name: "Inter", data, weight, style: "normal" };
+}
+
+const fonts = [interFont(interRegular, 400), interFont(interSemibold, 600)];
+
+// Initialise once per isolate, including concurrent first requests.
+let ready: Promise<[void, void]> | undefined;
+async function renderPng(element: OgElement) {
+	ready ??= Promise.all([initSatori(layoutWasm), initWasm(resvgWasm)]);
+	await ready;
+	const svg = await satori(element, {
+		width: WIDTH,
+		height: HEIGHT,
+		fonts,
+		// The original card dimensions include padding and borders.
+		legacyCompatibility: { boxSizing: "border-box", minSize: 0 },
+	});
+	const renderer = new Resvg(svg);
+	try {
+		const image = renderer.render();
+		try {
+			// Copy the bytes before releasing the WebAssembly allocations.
+			return new Uint8Array(image.asPng());
+		} finally {
+			image.free();
+		}
+	} finally {
+		renderer.free();
+	}
+}
 
 function clamp(value: string, maxLength: number): string {
 	const normalised = value.replace(/\s+/g, " ").trim();
@@ -55,6 +96,7 @@ function titleFontSize(value: string): number {
 
 function box(style: OgStyle, children?: Array<OgElement | string | false | undefined>): OgElement {
 	return {
+		key: null,
 		type: "div",
 		props: {
 			style,
@@ -65,6 +107,7 @@ function box(style: OgStyle, children?: Array<OgElement | string | false | undef
 
 function imageElement(src: string, width: number, height: number, style?: OgStyle): OgElement {
 	return {
+		key: null,
 		type: "img",
 		props: { src, width, height, style },
 	};
@@ -228,29 +271,11 @@ export async function createOgImageResponse(input: OgImageInput): Promise<Respon
 		],
 	);
 
-	const [interRegular, interSemibold] = await Promise.all([
-		loadGoogleFont({ family: "Inter", weight: 400 }),
-		loadGoogleFont({ family: "Inter", weight: 600 }),
-	]);
-
-	const image = new ImageResponse(element as never, {
-		width: WIDTH,
-		height: HEIGHT,
-		format: "png",
-		fonts: [
-			{ name: "Inter", data: interRegular, weight: 400, style: "normal" },
-			{ name: "Inter", data: interSemibold, weight: 600, style: "normal" },
-		],
+	return new Response(await renderPng(element), {
 		headers: {
+			"Content-Type": "image/png",
 			"Cache-Control": CACHE_CONTROL,
 			"X-Content-Type-Options": "nosniff",
 		},
-	});
-
-	const body = await image.arrayBuffer();
-	return new Response(body, {
-		status: image.status,
-		statusText: image.statusText,
-		headers: image.headers,
 	});
 }
